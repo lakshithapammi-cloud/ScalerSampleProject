@@ -1,0 +1,13 @@
+# Non-sensitive database connection settings.
+# The real ConfigMap is created by k8s/apply.ps1 from the Terraform
+# output (rds_endpoint). This example documents the structure.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: task-board-db-config
+  namespace: task-board
+data:
+  DB_HOST: "<RDS_HOSTNAME_WITHOUT_PORT>"
+  DB_PORT: "5432"
+  DB_NAME: "taskboard"
+  DB_SSLMODE: "require"

@@ -1,0 +1,35 @@
+# Terraform
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+.terraform/
+.terraform.tfstate.lock.info
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# NOTE: .terraform.lock.hcl is intentionally NOT ignored - commit it.
+
+# Secrets and local settings
+*.env
+.env.*
+!.env.example
+
+# Kubernetes
+kubeconfig
+kubeconfig-*
+*.kubeconfig
+
+# Terraform output captured for the Secret manifest creation
+tf-output.json
+
+# Editors and OS noise
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

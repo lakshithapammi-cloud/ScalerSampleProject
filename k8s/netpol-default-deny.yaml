@@ -1,0 +1,13 @@
+# Deny all ingress and egress for every pod in the task-board namespace.
+# Everything that must communicate is then explicitly allowed by
+# netpol-allow-app.yaml.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: task-board-default-deny
+  namespace: task-board
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress

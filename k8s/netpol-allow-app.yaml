@@ -1,0 +1,67 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: task-board-allow-ingress-from-tools
+  namespace: task-board
+spec:
+  podSelector:
+    matchLabels:
+      app: task-board
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tools
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: task-board-allow-egress-dns
+  namespace: task-board
+spec:
+  podSelector:
+    matchLabels:
+      app: task-board
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: task-board-allow-egress-db
+  namespace: task-board
+spec:
+  podSelector:
+    matchLabels:
+      app: task-board
+  policyTypes:
+    - Egress
+  egress:
+    # RDS is outside the cluster: no pod labels to select, so the
+    # database subnets are allowed by CIDR instead.
+    - to:
+        - ipBlock:
+            cidr: 10.0.20.0/24
+        - ipBlock:
+            cidr: 10.0.21.0/24
+      ports:
+        - protocol: TCP
+          port: 5432

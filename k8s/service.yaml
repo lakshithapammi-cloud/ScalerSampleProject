@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: task-board
+  namespace: task-board
+  labels:
+    app: task-board
+spec:
+  # ClusterIP only - the assessment forbids LoadBalancer Services.
+  type: ClusterIP
+  selector:
+    app: task-board
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

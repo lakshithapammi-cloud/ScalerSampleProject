@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-board
+  namespace: task-board
+  labels:
+    app: task-board
+spec:
+  # NOTE: no `replicas` field on purpose. The HorizontalPodAutoscaler
+  # owns the replica count (min 2, max 5); re-applying this manifest
+  # does not undo the HPA's scaling decisions.
+  selector:
+    matchLabels:
+      app: task-board
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: task-board
+    spec:
+      containers:
+        - name: task-board
+          image: 248754609861.dkr.ecr.ap-south-1.amazonaws.com/devops-task-board:v2
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: task-board-db-config
+            - secretRef:
+                name: task-board-db
+          livenessProbe:
+            httpGet:
+              path: /healthcheck
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
